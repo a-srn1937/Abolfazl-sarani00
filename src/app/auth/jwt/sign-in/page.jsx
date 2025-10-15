@@ -1,11 +1,11 @@
 import { CONFIG } from 'src/global-config';
 
-import { JwtSignInView } from 'src/auth/view/jwt';
+import { UserLoginView } from 'src/sections/auth';
 
 // ----------------------------------------------------------------------
 
-export const metadata = { title: `Sign in | Jwt - ${CONFIG.appName}` };
+export const metadata = { title: `ورود کاربر - ${CONFIG.appName}` };
 
 export default function Page() {
-  return <JwtSignInView />;
+  return <UserLoginView />;
 }

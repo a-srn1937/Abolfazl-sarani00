@@ -1,29 +1,29 @@
 'use client';
 
 import { merge } from 'es-toolkit';
-import { useBoolean } from 'minimal-shared/hooks';
+import { usePathname } from 'next/navigation';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Stack from '@mui/material/Stack';
 import { useTheme } from '@mui/material/styles';
-import { iconButtonClasses } from '@mui/material/IconButton';
+import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
+
+import { useRouter } from 'src/routes/hooks';
 
 import { _contacts, _notifications } from 'src/_mock';
 
 import { Logo } from 'src/components/logo';
+import { Iconify } from 'src/components/iconify';
 import { useSettingsContext } from 'src/components/settings';
 
 import { useMockedUser } from 'src/auth/hooks';
 
-import { NavMobile } from './nav-mobile';
 import { VerticalDivider } from './content';
-import { NavVertical } from './nav-vertical';
+import { UI_CONFIG } from '../../global-config';
 import { NavHorizontal } from './nav-horizontal';
-import { _account } from '../nav-config-account';
 import { Searchbar } from '../components/searchbar';
 import { _workspaces } from '../nav-config-workspace';
-import { MenuButton } from '../components/menu-button';
-import { AccountDrawer } from '../components/account-drawer';
 import { SettingsButton } from '../components/settings-button';
 import { LanguagePopover } from '../components/language-popover';
 import { ContactsPopover } from '../components/contacts-popover';
@@ -32,12 +32,13 @@ import { navData as dashboardNavData } from '../nav-config-dashboard';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import { NotificationsDrawer } from '../components/notifications-drawer';
 import { MainSection, layoutClasses, HeaderSection, LayoutSection } from '../core';
-import { UI_CONFIG } from '../../global-config';
 
 // ----------------------------------------------------------------------
 
 export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery = 'lg' }) {
   const theme = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const { user } = useMockedUser();
 
@@ -45,7 +46,6 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
 
   const navVars = dashboardNavColorVars(theme, settings.state.navColor, settings.state.navLayout);
 
-  const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
   const navData = slotProps?.nav?.data ?? dashboardNavData;
 
@@ -56,16 +56,19 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
   const canDisplayItemByRole = (allowedRoles) => !allowedRoles?.includes(user?.role);
 
   const renderHeader = () => {
+    const backRoutes = ['/dashboard/results', '/dashboard/friends'];
+    const isBackPage = backRoutes.some((p) => pathname?.startsWith(p));
     const headerSlotProps = {
       container: {
         maxWidth: false,
         sx: {
           ...(isNavVertical && { px: { [layoutQuery]: 5 } }),
           ...(isNavHorizontal && {
-            bgcolor: 'var(--layout-nav-bg)',
             height: { [layoutQuery]: 'var(--layout-nav-horizontal-height)' },
             [`& .${iconButtonClasses.root}`]: { color: 'var(--layout-nav-text-secondary-color)' },
           }),
+          bgcolor: '#f8f9fa',
+          
         },
       },
     };
@@ -85,28 +88,13 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
         />
       ) : null,
       leftArea: (
-        <>
-          {/** @slot Nav mobile */}
-          <MenuButton
-            onClick={onOpen}
-            sx={{ mr: 1, ml: -1, [theme.breakpoints.up(layoutQuery)]: { display: 'none' } }}
-          />
-          <NavMobile
-            data={navData}
-            open={open}
-            onClose={onClose}
-            cssVars={navVars.section}
-            checkPermissions={canDisplayItemByRole}
-          />
-
-          {/** @slot Logo */}
-          {isNavHorizontal && (
-            <Logo
-              sx={{
-                display: 'none',
-                [theme.breakpoints.up(layoutQuery)]: { display: 'inline-flex' },
-              }}
-            />
+        <Stack direction="row" alignItems="center" spacing={1}>
+          {isBackPage ? (
+            <IconButton onClick={() => router.back()}>
+              <Iconify icon="solar:arrow-right-bold" width={22} />
+            </IconButton>
+          ) : (
+            <Logo sx={{ cursor: 'pointer' }} onClick={() => router.push('/dashboard')} />
           )}
 
           {/** @slot Divider */}
@@ -121,13 +109,13 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
               sx={{ ...(isNavHorizontal && { color: 'var(--layout-nav-text-primary-color)' }) }}
             />
           )}
-        </>
+        </Stack>
       ),
       rightArea: (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.75 } }}>
-          {/** @slot Searchbar */}
+        <Stack direction="row" alignItems="center" spacing={{ xs: 0, sm: 0.75 }}>
+          {isBackPage ? null : (
+            <>
           {UI_CONFIG.searchbar && <Searchbar data={navData} />}
-
           {/** @slot Language popover */}
           {UI_CONFIG.localization && (
             <LanguagePopover
@@ -148,11 +136,19 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
           {UI_CONFIG.contacts && <ContactsPopover data={_contacts} />}
 
           {/** @slot Settings button */}
-          {UI_CONFIG.settings && <SettingsButton />}
+          {/* {UI_CONFIG.settings && <SettingsButton />} */}
 
-          {/** @slot Account drawer */}
-          {UI_CONFIG.account && <AccountDrawer data={_account} />}
-        </Box>
+          {/* {UI_CONFIG.account && <AccountDrawer data={_account} key={user?.id}/>} */}
+
+          {/** @slot Avatar - Navigate to profile */}
+          {/* <IconButton onClick={() => router.push(paths.feedback.profile)}>
+            <Avatar src={user?.photoURL} alt={user?.displayName} sx={{ width: 36, height: 36 }}>
+              {user?.displayName?.charAt(0).toUpperCase()}
+            </Avatar>
+          </IconButton> */}
+            </>
+          )}
+        </Stack>
       ),
     };
 
@@ -168,25 +164,16 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
     );
   };
 
-  const renderSidebar = () => (
-    <NavVertical
-      data={navData}
-      isNavMini={isNavMini}
-      layoutQuery={layoutQuery}
-      cssVars={navVars.section}
-      checkPermissions={canDisplayItemByRole}
-      onToggleNav={() =>
-        settings.setField(
-          'navLayout',
-          settings.state.navLayout === 'vertical' ? 'mini' : 'vertical'
-        )
-      }
-    />
+  const renderFooter = () => {
+    const BottomNav = require('../simple-back/bottom-nav').BottomNav;
+    return <BottomNav />;
+  };
+
+  const renderMain = () => (
+    <Box sx={{ pb: 10 }}>
+      <MainSection {...slotProps?.main}>{children}</MainSection>
+    </Box>
   );
-
-  const renderFooter = () => null;
-
-  const renderMain = () => <MainSection {...slotProps?.main}>{children}</MainSection>;
 
   return (
     <LayoutSection
@@ -197,7 +184,7 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
       /** **************************************
        * @Sidebar
        *************************************** */
-      sidebarSection={isNavHorizontal ? null : renderSidebar()}
+      sidebarSection={null}
       /** **************************************
        * @Footer
        *************************************** */
