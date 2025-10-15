@@ -22,6 +22,7 @@ export const paths = {
     jwt: {
       signIn: `${ROOTS.AUTH}/jwt/sign-in`,
       signUp: `${ROOTS.AUTH}/jwt/sign-up`,
+      admin: `${ROOTS.AUTH}/jwt/admin`,
     },
     firebase: {
       signIn: `${ROOTS.AUTH}/firebase/sign-in`,
@@ -50,5 +51,14 @@ export const paths = {
       five: `${ROOTS.DASHBOARD}/group/five`,
       six: `${ROOTS.DASHBOARD}/group/six`,
     },
+  },
+   // FEEDBACK
+  feedback: {
+    root: ROOTS.DASHBOARD,
+    quiz: (type) => `${ROOTS.DASHBOARD}/quiz/${type}`,
+    results: `${ROOTS.DASHBOARD}/results`,
+    friends: `${ROOTS.DASHBOARD}/friends`,
+    profile: `${ROOTS.DASHBOARD}/profile`,
+    respond: (token) => `/respond/${token}`,
   },
 };
