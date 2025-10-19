@@ -6,13 +6,10 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CardContent from '@mui/material/CardContent';
 import InputAdornment from '@mui/material/InputAdornment';
-
-import { useRouter } from 'src/routes/hooks';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -74,7 +71,6 @@ const MOCK_PARTICIPANTS = [
 // ----------------------------------------------------------------------
 
 export function FriendsView() {
-  const router = useRouter();
   const [participants] = useState(MOCK_PARTICIPANTS);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -83,15 +79,7 @@ export function FriendsView() {
   );
 
   const renderHeader = () => (
-    <Box sx={{ mb: 5 }}>
-      <Button
-        variant="text"
-        startIcon={<Iconify icon="solar:arrow-right-bold" />}
-        onClick={() => router.back()}
-        sx={{ mb: 2 }}
-      >
-        بازگشت
-      </Button>
+    <Box sx={{ mb: 2 }}>
       <Typography variant="h4" sx={{ mb: 1 }}>
         دوستان و شرکت‌کننده‌ها
       </Typography>
